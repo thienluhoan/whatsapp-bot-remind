@@ -1,0 +1,30 @@
+{
+  "name": "whatsapp-reminder-bot-baileys",
+  "version": "3.0.0",
+  "description": "WhatsApp reminder chatbot sử dụng Baileys - Hoàn toàn miễn phí",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "test": "node test-reminder.js"
+  },
+  "keywords": [
+    "whatsapp",
+    "chatbot",
+    "reminder",
+    "baileys",
+    "free"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@whiskeysockets/baileys": "^7.0.0-rc.9",
+    "dotenv": "^16.3.1",
+    "node-cron": "^3.0.3",
+    "pino": "^8.21.0",
+    "qrcode-terminal": "^0.12.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.2"
+  }
+}

@@ -1,0 +1,26 @@
+version: '3.8'
+
+services:
+  whatsapp-bot:
+    image: thienluhoan/whatsapp-reminder-bot:latest
+    
+    container_name: whatsapp-reminder-bot
+    restart: unless-stopped
+    
+    volumes:
+      - ./auth_info_baileys:/app/auth_info_baileys
+      - ./join_reminder_data.json:/app/join_reminder_data.json
+      - ./logs:/app/logs
+    
+    environment:
+      - NODE_ENV=production
+      - TZ=Asia/Ho_Chi_Minh
+    
+    env_file:
+      - .env
+    
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
