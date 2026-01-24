@@ -9,7 +9,7 @@ RUN npm ci --only=production
 RUN npm cache clean --force
 RUN apk del python3 make g++
 
-COPY index.js join_reminder_data.json test-reminder.js ./
+COPY index.js join_reminder_data.json ./
 
 RUN mkdir -p /app/auth_info_baileys
 

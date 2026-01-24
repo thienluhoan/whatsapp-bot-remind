@@ -213,7 +213,15 @@ async function connectToWhatsApp() {
         syncFullHistory: false,
         defaultQueryTimeoutMs: undefined,
         keepAliveIntervalMs: 30000,
-        markOnlineOnConnect: true
+        markOnlineOnConnect: false,
+        // Không tự động đánh dấu tin nhắn là đã đọc
+        getMessage: async () => ({ conversation: '' }),
+        // Không đồng bộ lịch sử tin nhắn
+        shouldSyncHistoryMessage: () => false,
+        // Không gửi read receipts
+        emitOwnEvents: false,
+        // Không đánh dấu presence
+        shouldIgnoreJid: () => false
     });
 
     sock.ev.on('connection.update', async (update) => {
@@ -270,10 +278,7 @@ async function connectToWhatsApp() {
                             '• Kiểm tra mỗi ngày lúc 7:00 sáng\n' +
                             '• Thông báo trước 3 ngày, 2 ngày, và 1 ngày\n' +
                             '• Mỗi sự kiện chỉ thông báo 1 lần/ngày\n\n' +
-                            '💬 *Lệnh có sẵn:*\n' +
-                            '• `check` - Kiểm tra sự kiện trong 3 ngày tới\n' +
-                            '• `test` - Gửi thông báo test\n' +
-                            '• `help` - Hướng dẫn sử dụng'
+                            '⚠️ *Lưu ý:* Bot CHỈ GỬI tin nhắn và không đọc tin nhắn của bạn.'
                         );
                     }
                 }
@@ -283,83 +288,8 @@ async function connectToWhatsApp() {
 
     sock.ev.on('creds.update', saveCreds);
 
-    // Xử lý tin nhắn đến (chỉ từ admin)
-    sock.ev.on('messages.upsert', async ({ messages }) => {
-        const msg = messages[0];
-        if (!msg.message || msg.key.fromMe) return;
-
-        const from = msg.key.remoteJid;
-        
-        // Chỉ xử lý tin nhắn từ admin
-        const adminJid = formatPhoneNumber(ADMIN_NUMBER);
-        if (from !== adminJid) {
-            console.log(`⚠️ Bỏ qua tin nhắn từ ${from} (không phải admin)`);
-            return;
-        }
-
-        const text = msg.message.conversation || msg.message.extendedTextMessage?.text || '';
-        console.log(`📩 Tin nhắn từ admin: ${text}`);
-
-        // Lệnh check - kiểm tra sự kiện trong 3 ngày tới
-        if (text.toLowerCase() === 'check') {
-            let response = '📅 *Sự kiện trong 3 ngày tới:*\n\n';
-            let hasEvents = false;
-            
-            for (const days of [1, 2, 3]) {
-                const { birthdays, anniversaries, targetDate } = checkUpcomingEvents(days);
-                
-                if (birthdays.length > 0 || anniversaries.length > 0) {
-                    hasEvents = true;
-                    const dateStr = `${String(targetDate.getDate()).padStart(2, '0')}/${String(targetDate.getMonth() + 1).padStart(2, '0')}`;
-                    
-                    let timeText = days === 1 ? 'Ngày mai' : days === 2 ? 'Ngày kia' : 'Sau 3 ngày';
-                    response += `*${timeText} (${dateStr}):*\n`;
-                    
-                    if (birthdays.length > 0) {
-                        response += '🎂 Sinh nhật: ';
-                        response += birthdays.map(b => b.name).join(', ') + '\n';
-                    }
-                    if (anniversaries.length > 0) {
-                        response += '🎉 Kỷ niệm: ';
-                        response += anniversaries.map(a => `${a.name} (${a.years} năm)`).join(', ') + '\n';
-                    }
-                    response += '\n';
-                }
-            }
-            
-            if (!hasEvents) {
-                response += 'Không có sự kiện nào trong 3 ngày tới.';
-            }
-            
-            await sock.sendMessage(from, { text: response });
-        }
-        
-        // Lệnh test - gửi thông báo test ngay lập tức
-        else if (text.toLowerCase() === 'test') {
-            console.log('🧪 Đang chạy test gửi thông báo...');
-            await sendReminders();
-            await sock.sendMessage(from, { text: '✅ Đã gửi thông báo test! Kiểm tra tin nhắn từ bot.' });
-        }
-        
-        // Lệnh help - hướng dẫn sử dụng
-        else if (text.toLowerCase() === 'help') {
-            const helpText = `📖 *HƯỚNG DẪN SỬ DỤNG BOT*
-
-*Các lệnh có sẵn:*
-
-• \`check\` - Kiểm tra sự kiện trong 3 ngày tới
-• \`test\` - Gửi thông báo test ngay lập tức
-• \`help\` - Hiển thị hướng dẫn này
-
-*Tính năng tự động:*
-✅ Bot sẽ tự động gửi thông báo mỗi ngày lúc 7:00 sáng
-✅ Nhắc sinh nhật trước 3 ngày, 2 ngày, và 1 ngày
-✅ Nhắc kỷ niệm ngày vào công ty trước 3 ngày, 2 ngày, và 1 ngày
-✅ Mỗi sự kiện chỉ được thông báo 1 lần mỗi ngày`;
-            
-            await sock.sendMessage(from, { text: helpText });
-        }
-    });
+    // ĐÃ TẮT: Bot không nhận và xử lý tin nhắn để tránh đọc tin nhắn
+    // Bot CHỈ GỬI thông báo tự động
 }
 
 // Khởi động bot
